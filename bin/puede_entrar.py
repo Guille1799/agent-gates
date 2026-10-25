@@ -61,7 +61,7 @@ def como_esta_la_entrada(salida=None, binario=None, tope_s: int = TOPE_S):
             return None, "`claude` no está en el PATH de esta máquina"
         try:
             r = subprocess.run([exe, "auth", "status"], capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", timeout=tope_s)
+                               stdin=subprocess.DEVNULL, encoding="utf-8", errors="replace", timeout=tope_s)
         except (OSError, subprocess.TimeoutExpired) as e:
             return None, "`claude auth status` no contestó (" + type(e).__name__ + ")"
         crudo = r.stdout or ""

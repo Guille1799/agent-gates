@@ -67,7 +67,7 @@ def vuelven_a_pasar(nodos: list[str], py: str, raiz: Path, tope_s: int = TOPE_SE
     try:
         r = subprocess.run([py, "-m", "pytest", *nodos, "-q", "-p", "no:cacheprovider"],
                            cwd=str(raiz), capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=tope_s)
+                           stdin=subprocess.DEVNULL, encoding="utf-8", errors="replace", timeout=tope_s)
     except subprocess.TimeoutExpired:
         return None, "el re-pase tardo mas de " + str(tope_s) + " s"
     except OSError as e:

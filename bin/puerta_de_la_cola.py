@@ -114,7 +114,7 @@ def robot_sin_fusionar(repo=None, rama=RAMA_DEL_ROBOT, corre=None):
     r = Path(repo) if repo is not None else RAIZ
     ejecuta = corre or (lambda args: subprocess.run(
         ["git", "-C", str(r), *args], capture_output=True, text=True, encoding="utf-8",
-        errors="replace", timeout=60))
+        stdin=subprocess.DEVNULL, errors="replace", timeout=60))
     try:
         p = ejecuta(["log", "--oneline", "main.." + rama])
     except Exception as e:

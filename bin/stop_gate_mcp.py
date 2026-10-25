@@ -69,7 +69,7 @@ def _ficheros_tocados():
     """Lo cambiado respecto al último commit, incluido lo NO commiteado (que también mueve el MRR)."""
     try:
         r = subprocess.run(["git", "-C", PROJECT_DIR, "status", "--porcelain"],
-                           capture_output=True, text=True, timeout=15)
+                           capture_output=True, text=True, timeout=15, stdin=subprocess.DEVNULL)
         return [l[3:].strip() for l in r.stdout.splitlines() if l[3:].strip()]
     except Exception:
         return []
@@ -86,7 +86,7 @@ def _lanzar_suelto():
         _CERROJO.write_text(str(time.time()))
         creation = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
         subprocess.Popen([PYTHON_EXE, os.path.join(PROJECT_DIR, "eval", "narrative_gate_bg.py")],
-                         cwd=PROJECT_DIR, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         cwd=PROJECT_DIR, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          creationflags=creation)
         return True
     except Exception:
@@ -161,6 +161,7 @@ def main() -> None:
             cwd=PROJECT_DIR,
             capture_output=True,
             text=True,
+            stdin=subprocess.DEVNULL,
             timeout=50,
         )
         output = (result.stdout or "") + (result.stderr or "")
