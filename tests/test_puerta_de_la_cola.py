@@ -178,22 +178,14 @@ def test_los_exit_codes_distinguen_las_cuatro_salidas():
     assert P.SALIDA == {"pasa": 0, "no-se-sabe": 2, "tanda-viva": 3, "sin-fusionar": 4}
 
 
-def test_la_cli_se_puede_ejecutar_y_contesta_con_un_codigo_declarado():
-    r = subprocess.run([sys.executable, str(RAIZ / "bin" / "puerta_de_la_cola.py")],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       timeout=120)
-    assert r.returncode in P.SALIDA.values(), (r.stdout, r.stderr)
-    assert ("ABIERTA" in r.stdout) == (r.returncode == 0)
-
-
-def test_la_cli_contesta_con_un_codigo_declarado_TAMBIEN_en_una_consola_cp1252():
+def test_la_cli_contesta_con_un_codigo_declarado_en_una_consola_cp1252():
     """El fallo real del 2026-09-05: la regresión diaria (consola del Programador, cp1252) corrió este
     mismo test y la CLI reventó con UnicodeEncodeError en el candado (U+1F512), saliendo con 1 — un
     código que NO está declarado. En una terminal UTF-8 nunca se vio. Aquí se fuerza esa consola."""
     entorno = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
     r = subprocess.run([sys.executable, str(RAIZ / "bin" / "puerta_de_la_cola.py")],
                        capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       timeout=120, env=entorno)
+                       stdin=subprocess.DEVNULL, timeout=120, env=entorno)
     assert "UnicodeEncodeError" not in r.stderr, r.stderr[-300:]
     assert r.returncode in P.SALIDA.values(), (r.returncode, r.stdout, r.stderr[-200:])
     assert ("ABIERTA" in r.stdout) == (r.returncode == 0)

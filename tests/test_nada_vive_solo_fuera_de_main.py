@@ -17,6 +17,7 @@ puede apagar enseña a ignorar los rojos.
 """
 from __future__ import annotations
 
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -34,17 +35,25 @@ def _git(repo: Path, *args: str) -> str:
     return r.stdout.strip()
 
 
-@pytest.fixture()
-def repo(tmp_path: Path) -> Path:
-    """Un repositorio de verdad con `main` y un commit. Nada de simulacros: habla con git."""
-    r = tmp_path / "repo"
-    r.mkdir()
+@pytest.fixture(scope="module")
+def _plantilla(tmp_path_factory) -> Path:
+    """El repositorio base, montado UNA vez por fichero (init + config + commit cuestan ~0,1 s en cada test)."""
+    r = tmp_path_factory.mktemp("plantilla")
     _git(r, "init", "-q", "-b", "main", ".")
     _git(r, "config", "user.email", "t@t")
     _git(r, "config", "user.name", "t")
     (r / "a.txt").write_text("base\n", encoding="utf-8")
     _git(r, "add", "a.txt")
     _git(r, "commit", "-q", "-m", "base")
+    return r
+
+
+@pytest.fixture()
+def repo(_plantilla: Path, tmp_path: Path) -> Path:
+    """Un repositorio de verdad con `main` y un commit. Nada de simulacros: habla con git. Cada test recibe SU copia de
+    la plantilla, porque los tests lo mutan (ramas, commits) y ninguno puede ver lo de otro."""
+    r = tmp_path / "repo"
+    shutil.copytree(_plantilla, r)
     return r
 
 

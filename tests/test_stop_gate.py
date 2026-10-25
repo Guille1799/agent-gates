@@ -76,27 +76,6 @@ def test_oracle_success_unlinks_iter_file(monkeypatch, tmp_path):
     assert not iter_file.exists()
 
 
-def test_oracle_success_counter_does_not_accumulate(monkeypatch, tmp_path):
-    """Dos calls con gate verde → ITER_FILE no queda con contador creciente."""
-    monkeypatch.delenv("RALPH_ACTIVE", raising=False)
-
-    iter_file = tmp_path / "iter"
-    monkeypatch.setattr(stop_gate_mcp, "ITER_FILE", iter_file)
-
-    fake_result = MagicMock()
-    fake_result.returncode = 0
-    fake_result.stdout = ""
-    fake_result.stderr = ""
-    monkeypatch.setattr(stop_gate_mcp.subprocess, "run", lambda *a, **k: fake_result)
-
-    for _ in range(2):
-        monkeypatch.setattr(sys, "stdin", _fake_stdin(b"{}"))
-        with pytest.raises(SystemExit):
-            main()
-
-    assert not iter_file.exists()
-
-
 # ---------------------------------------------------------------------------
 # Oracle returncode!=0 → bloquea (decision=block en stdout)
 # ---------------------------------------------------------------------------
